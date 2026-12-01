@@ -1,0 +1,393 @@
+<title>Nuestro Adviento</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Nunito:wght@400;600;800&family=Caveat:wght@500;700&display=swap">
+<style>
+/* Layout: noche de invierno con nieve; una "lámina" de 24 puertas de papel impreso, números desordenados como un calendario clásico */
+:root {
+  --night: #101a33;
+  --night-2: #1b2a4e;
+  --ink: #f4f1fb;
+  --muted: #a9b4d6;
+  --pine: #1f5d4a;
+  --berry: #a8324a;
+  --gold: #d9a441;
+  --ice: #6f9fcf;
+  --paper: #fbf7ef;
+  --paper-ink: #2a2235;
+  --display: "Gloock", Georgia, "Times New Roman", serif;
+  --body: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --hand: "Caveat", "Segoe Print", "Comic Sans MS", cursive;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { min-height: 100%; }
+body {
+  margin: 0;
+  background: radial-gradient(120% 70% at 50% 0%, var(--night-2), var(--night) 70%) fixed, var(--night);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 16px;
+  line-height: 1.55;
+}
+#nieve { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+.wrap {
+  position: relative; z-index: 1;
+  max-width: 820px; margin: 0 auto;
+  padding-block: 2.5rem 3rem;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 1.75rem;
+}
+header { text-align: center; display: flex; flex-direction: column; gap: .4rem; align-items: center; }
+.para { font-family: var(--hand); font-size: 1.6rem; color: var(--gold); line-height: 1; }
+h1 {
+  font-family: var(--display); font-weight: 400;
+  font-size: clamp(2.4rem, 8vw, 4rem); line-height: 1; margin: 0;
+  text-wrap: balance; letter-spacing: -.01em;
+}
+.estado { color: var(--muted); margin: 0; max-width: 46ch; }
+.estado strong { color: var(--ink); }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  grid-auto-rows: 1fr;
+  grid-auto-flow: dense;
+  gap: 10px;
+}
+@media (max-width: 640px) { .grid { grid-template-columns: repeat(4, 1fr); gap: 8px; } }
+
+.puerta {
+  position: relative; aspect-ratio: 1; max-width: 100%;
+  border: 0; padding: 0; background: transparent; cursor: pointer;
+  perspective: 600px; font: inherit; color: inherit;
+}
+.puerta.ancha { grid-column: span 2; aspect-ratio: auto; }
+.puerta.grande { grid-column: span 2; grid-row: span 2; aspect-ratio: auto; }
+.puerta:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; border-radius: 6px; }
+
+.hueco {
+  position: absolute; inset: 0; border-radius: 6px;
+  background: var(--paper); color: var(--paper-ink);
+  display: grid; place-items: center; text-align: center;
+  font-family: var(--hand); font-size: 1.2rem; line-height: 1.1; padding: 6px;
+  box-shadow: inset 0 2px 8px rgba(0,0,0,.25);
+}
+.tapa {
+  position: absolute; inset: 0; border-radius: 6px;
+  background: var(--c);
+  transform-origin: left center;
+  transition: transform .7s cubic-bezier(.3,.7,.2,1), box-shadow .2s;
+  display: flex; flex-direction: column; justify-content: space-between; padding: 8px 10px;
+  box-shadow: 0 3px 0 rgba(0,0,0,.25);
+  background-image:
+    radial-gradient(circle at 20% 15%, rgba(255,255,255,.14) 0 2px, transparent 3px),
+    radial-gradient(circle at 75% 70%, rgba(255,255,255,.10) 0 2px, transparent 3px);
+  background-size: 22px 22px, 30px 30px;
+  backface-visibility: hidden;
+}
+.tapa .num { font-family: var(--display); font-size: clamp(1.5rem, 5vw, 2.2rem); line-height: 1; color: #fff8e8; text-shadow: 0 2px 0 rgba(0,0,0,.2); }
+.grande .tapa .num { font-size: clamp(3rem, 12vw, 5rem); }
+.tapa .tag { font-size: .7rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,248,232,.85); align-self: flex-end; }
+.puerta:not(.bloqueada):hover .tapa { transform: rotateY(-14deg); box-shadow: 6px 4px 10px rgba(0,0,0,.35); }
+.puerta.abierta .tapa { transform: rotateY(-105deg); box-shadow: 10px 4px 14px rgba(0,0,0,.35); }
+.puerta.bloqueada { cursor: default; }
+.puerta.bloqueada .tapa { filter: saturate(.55) brightness(.78); }
+.puerta.hoy .tapa { outline: 2px dashed var(--gold); outline-offset: -6px; }
+.puerta.sacude { animation: sacude .4s; }
+@keyframes sacude { 25% { transform: translateX(-4px) } 50% { transform: translateX(4px) } 75% { transform: translateX(-2px) } }
+
+.leyenda { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem 1.25rem; color: var(--muted); font-size: .9rem; }
+.leyenda span::before { content: ""; display: inline-block; width: .7em; height: .7em; border-radius: 2px; margin-right: .4em; background: var(--c); vertical-align: -.05em; }
+
+/* Ventana del regalo */
+dialog {
+  border: 0; padding: 0; background: transparent; color: var(--paper-ink);
+  width: min(460px, calc(100vw - 32px)); max-height: calc(100vh - 48px);
+}
+dialog::backdrop { background: rgba(8, 12, 26, .72); backdrop-filter: blur(3px); }
+dialog[open] .hoja { animation: sube .45s cubic-bezier(.2,.8,.2,1); }
+@keyframes sube { from { transform: translateY(24px) scale(.96); opacity: 0 } }
+.hoja {
+  background: var(--paper); border-radius: 10px; padding: 1.75rem 1.5rem 1.25rem;
+  display: flex; flex-direction: column; gap: 1rem; position: relative;
+  max-height: calc(100vh - 48px); overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0,0,0,.5);
+}
+.hoja .dia { font-size: .75rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--berry); }
+.hoja h2 { font-family: var(--display); font-weight: 400; font-size: 1.9rem; line-height: 1.1; margin: 0; text-wrap: balance; }
+.hoja .carta { font-family: var(--hand); font-size: 1.55rem; line-height: 1.3; margin: 0; white-space: pre-line; }
+.hoja .nota { margin: 0; color: #5a516a; }
+.marco { background: #fff; padding: 10px 10px 40px; box-shadow: 0 4px 14px rgba(0,0,0,.18); transform: rotate(-1.5deg); position: relative; }
+.marco .recorte, .marco .sinfoto { width: 100%; aspect-ratio: 4/5; overflow: hidden; display: block; background: #e9e4f0; }
+.marco .recorte img { width: 100%; height: 100%; object-fit: cover; display: block; transform: scale(var(--zoom, 1)); }
+.marco .sinfoto { display: grid; place-items: center; color: #8a8199; font-size: .95rem; text-align: center; padding: 1rem; }
+.marco figcaption { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; font-family: var(--hand); font-size: 1.35rem; }
+.cancion { display: flex; gap: .9rem; align-items: center; background: #f1ebf7; border-radius: 10px; padding: .9rem; }
+.disco { flex: none; width: 58px; height: 58px; border-radius: 50%; background: radial-gradient(circle, var(--paper) 0 5px, #222 6px 12px, #333 13px 14px, #222 15px 22px, #333 23px 24px, #222 25px); animation: gira 3s linear infinite; }
+@keyframes gira { to { transform: rotate(360deg) } }
+.cancion .info { min-width: 0; }
+.cancion .titulo { font-weight: 800; }
+.cancion .artista { color: #5a516a; font-size: .95rem; }
+.boton { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; background: var(--pine); color: #fff; text-decoration: none; font-weight: 800; border: 0; border-radius: 999px; padding: .7rem 1.2rem; font: inherit; font-weight: 800; cursor: pointer; }
+.boton:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.boton.sec { background: transparent; color: var(--paper-ink); border: 2px solid #d8d0e3; }
+.cupon {
+  border: 2px dashed var(--berry); border-radius: 10px; padding: 1.1rem 1rem; text-align: center;
+  background: repeating-linear-gradient(135deg, #fff 0 12px, #fcf2f4 12px 24px);
+  display: flex; flex-direction: column; gap: .3rem;
+}
+.cupon .vale { font-size: .75rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--berry); }
+.cupon .que { font-family: var(--display); font-size: 1.5rem; line-height: 1.15; }
+.cupon .cond { font-size: .85rem; color: #5a516a; }
+.acciones { display: flex; justify-content: flex-end; gap: .5rem; flex-wrap: wrap; }
+.firma { font-family: var(--hand); font-size: 1.4rem; text-align: right; margin: 0; }
+
+.aviso { text-align: center; color: var(--muted); font-size: .85rem; margin: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .tapa, dialog[open] .hoja, .disco, .puerta.sacude { transition: none; animation: none; }
+}
+</style>
+
+<canvas id="nieve" aria-hidden="true"></canvas>
+
+<div class="wrap">
+  <header>
+    <div class="para" id="para"></div>
+    <h1>Nuestro Adviento</h1>
+    <p class="estado" id="estado"></p>
+  </header>
+
+  <div class="grid" id="grid" role="list"></div>
+
+  <p class="aviso" id="aviso"></p>
+</div>
+
+<dialog id="ventana" aria-labelledby="v-titulo">
+  <div class="hoja" id="hoja"></div>
+</dialog>
+
+<script>
+/* ============================================================
+   ✏️  PERSONALIZA AQUÍ  ✏️
+   Cambia los textos de abajo por los tuyos. Todo lo demás funciona solo.
+   tipo: "carta" | "foto" | "cancion" | "cupon"
+   ============================================================ */
+const CONFIG = {
+  anio: 2026,
+  para: "Para ti",            // ej. "Para Sofi"
+  firma: "Con cariño, yo",    // ej. "— Jorge"
+};
+
+const DIAS = {
+  1:  { tipo: "foto", titulo: "Mi luz favorita", foto: "dia1.jpg", formato: "1 / 1",
+        texto: "Si pudiera elegir con qué empezar cada uno de los días que me queden,\nelegiría esa sonrisa." },
+  /* Se agrega un día a la vez, el mismo día, para que no haya spoilers ni en el código.
+     Plantillas:
+     { tipo: "carta",   titulo: "...", texto: "..." }
+     { tipo: "foto",    titulo: "...", foto: "dia5.jpg", pie: "..." }
+     { tipo: "cancion", titulo: "...", cancion: "...", artista: "...", nota: "...", link: "(opcional)" }
+     { tipo: "cupon",   titulo: "...", vale: "...", cond: "..." } */
+};
+
+/* Orden en que aparecen las puertas (desordenado, como los calendarios de verdad) */
+const ORDEN = [7, 15, 1, 20, 11, 3, 18, 24, 9, 13, 5, 22, 2, 17, 10, 6, 21, 14, 4, 19, 12, 23, 8, 16];
+
+/* ============================================================ */
+
+const PALETA = ["var(--berry)", "var(--pine)", "var(--ice)", "var(--gold)"];
+const VISTA_PREVIA = location.hash === "#vista-previa";
+const CLAVE = "adviento-abiertas-" + CONFIG.anio;
+
+function leerAbiertas() {
+  try { return new Set(JSON.parse(localStorage.getItem(CLAVE) || "[]")); } catch { return new Set(); }
+}
+function guardarAbiertas(set) {
+  try { localStorage.setItem(CLAVE, JSON.stringify([...set])); } catch {}
+}
+const abiertas = leerAbiertas();
+
+function fechaDe(dia) { return new Date(CONFIG.anio, 11, dia); }
+function desbloqueado(dia) { return VISTA_PREVIA || new Date() >= fechaDe(dia); }
+function diasQueFaltan(dia) {
+  const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+  return Math.round((fechaDe(dia) - hoy) / 86400000);
+}
+
+function el(tag, clase, texto) {
+  const e = document.createElement(tag);
+  if (clase) e.className = clase;
+  if (texto != null) e.textContent = texto;
+  return e;
+}
+
+function pintarEstado() {
+  document.getElementById("para").textContent = CONFIG.para;
+  const sinAbrir = ORDEN.filter(d => desbloqueado(d) && DIAS[d] && !abiertas.has(d)).length;
+  const estado = document.getElementById("estado");
+  const hoy = new Date();
+  if (VISTA_PREVIA) {
+    estado.innerHTML = "<strong>Vista previa:</strong> todas las puertas están abiertas para que revises el contenido.";
+  } else if (hoy < fechaDe(1)) {
+    estado.textContent = "La primera puerta se abre el 1 de diciembre. Un poquito de paciencia.";
+  } else if (sinAbrir === 0) {
+    estado.textContent = "Ya abriste todo lo de hoy. Mañana hay otra puerta esperándote.";
+  } else {
+    estado.innerHTML = "Cada día de diciembre se abre una puerta nueva. Tienes <strong>" + sinAbrir + "</strong> " + (sinAbrir === 1 ? "sorpresa" : "sorpresas") + " por abrir.";
+  }
+  document.getElementById("aviso").textContent = VISTA_PREVIA ? "Estás en modo vista previa. Comparte el link sin #vista-previa al final." : "";
+}
+
+function pintarGrid() {
+  const grid = document.getElementById("grid");
+  grid.textContent = "";
+  const hoyNum = new Date().getMonth() === 11 && new Date().getFullYear() === CONFIG.anio ? new Date().getDate() : null;
+  ORDEN.forEach((dia, i) => {
+    const b = el("button", "puerta");
+    b.type = "button";
+    b.setAttribute("role", "listitem");
+    b.style.setProperty("--c", PALETA[(i + Math.floor(i / 7)) % PALETA.length]);
+    if (dia === 24) b.classList.add("grande");
+    if (dia === 1) b.classList.add("ancha");
+    const libre = desbloqueado(dia);
+    if (!libre) b.classList.add("bloqueada");
+    if (abiertas.has(dia) && libre) b.classList.add("abierta");
+    if (dia === hoyNum && !abiertas.has(dia)) b.classList.add("hoy");
+    b.setAttribute("aria-label", libre ? "Día " + dia : "Día " + dia + ", todavía cerrado");
+
+    const hueco = el("span", "hueco", "✦");
+    const tapa = el("span", "tapa");
+    tapa.append(el("span", "num", String(dia)));
+    b.append(hueco, tapa);
+
+    b.addEventListener("click", () => abrir(dia, b));
+    grid.append(b);
+  });
+}
+
+function abrir(dia, boton) {
+  if (!desbloqueado(dia)) {
+    boton.classList.remove("sacude"); void boton.offsetWidth; boton.classList.add("sacude");
+    const f = diasQueFaltan(dia);
+    mostrar(construirBloqueada(dia, f));
+    return;
+  }
+  const yaAbierta = abiertas.has(dia);
+  boton.classList.add("abierta");
+  boton.classList.remove("hoy");
+  abiertas.add(dia);
+  guardarAbiertas(abiertas);
+  const reducido = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  setTimeout(() => { mostrar(construir(dia)); pintarEstado(); }, yaAbierta || reducido ? 0 : 650);
+}
+
+function construirBloqueada(dia, faltan) {
+  const frag = document.createDocumentFragment();
+  frag.append(el("div", "dia", "Día " + dia));
+  const h = el("h2", null, "Todavía no");
+  h.id = "v-titulo";
+  frag.append(h);
+  frag.append(el("p", "nota", faltan === 1 ? "Esta puerta se abre mañana." : "Esta puerta se abre el " + dia + " de diciembre. Faltan " + faltan + " días."));
+  return frag;
+}
+
+function construir(dia) {
+  const d = DIAS[dia];
+  const frag = document.createDocumentFragment();
+  frag.append(el("div", "dia", "Día " + dia));
+  const h = el("h2", null, d ? d.titulo : "Ya casi");
+  h.id = "v-titulo";
+  frag.append(h);
+  if (!d) {
+    frag.append(el("p", "nota", "Tu sorpresa de hoy viene en camino. Vuelve en un rato."));
+    return frag;
+  }
+
+  if (d.tipo === "carta") {
+    frag.append(el("p", "carta", d.texto));
+  } else if (d.tipo === "foto") {
+    const fig = el("figure", "marco");
+    fig.style.margin = "0";
+    if (d.foto) {
+      const recorte = el("div", "recorte");
+      if (d.formato) recorte.style.aspectRatio = d.formato;
+      if (d.zoom) recorte.style.setProperty("--zoom", d.zoom);
+      const img = el("img"); img.src = d.foto; img.alt = d.pie || "Foto"; recorte.append(img);
+      fig.append(recorte);
+    } else {
+      fig.append(el("div", "sinfoto", "Aquí va una foto de ustedes"));
+    }
+    if (d.pie) fig.append(el("figcaption", null, d.pie));
+    else fig.style.paddingBottom = "10px";
+    frag.append(fig);
+    if (d.texto) frag.append(el("p", "carta", d.texto));
+  } else if (d.tipo === "cancion") {
+    const c = el("div", "cancion");
+    const info = el("div", "info");
+    info.append(el("div", "titulo", d.cancion), el("div", "artista", d.artista));
+    c.append(el("div", "disco"), info);
+    frag.append(c);
+    if (d.nota) frag.append(el("p", "nota", d.nota));
+    const a = el("a", "boton", "Escuchar en Spotify");
+    a.href = d.link || "https://open.spotify.com/search/" + encodeURIComponent(d.cancion + " " + d.artista);
+    a.target = "_blank"; a.rel = "noopener";
+    frag.append(a);
+  } else if (d.tipo === "cupon") {
+    const c = el("div", "cupon");
+    c.append(el("div", "vale", "Vale por"), el("div", "que", d.vale));
+    if (d.cond) c.append(el("div", "cond", d.cond));
+    frag.append(c);
+    frag.append(el("p", "nota", "Hazle captura de pantalla y muéstramela cuando lo quieras usar."));
+  }
+
+  frag.append(el("p", "firma", CONFIG.firma));
+  return frag;
+}
+
+const ventana = document.getElementById("ventana");
+const hoja = document.getElementById("hoja");
+function mostrar(contenido) {
+  hoja.textContent = "";
+  hoja.append(contenido);
+  const acciones = el("div", "acciones");
+  const cerrar = el("button", "boton sec", "Cerrar");
+  cerrar.type = "button";
+  cerrar.addEventListener("click", () => ventana.close());
+  acciones.append(cerrar);
+  hoja.append(acciones);
+  if (!ventana.open) ventana.showModal();
+}
+ventana.addEventListener("click", e => { if (e.target === ventana) ventana.close(); });
+
+/* Nieve */
+(function nieve() {
+  const c = document.getElementById("nieve");
+  const ctx = c.getContext("2d");
+  const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let w, h, copos = [];
+  function medir() {
+    const r = devicePixelRatio || 1;
+    w = innerWidth; h = innerHeight;
+    c.width = w * r; c.height = h * r; ctx.setTransform(r, 0, 0, r, 0, 0);
+    const n = Math.round(w * h / 9000);
+    copos = Array.from({ length: n }, () => ({ x: Math.random() * w, y: Math.random() * h, r: Math.random() * 1.8 + .4, v: Math.random() * .5 + .2, o: Math.random() * Math.PI * 2 }));
+  }
+  function cuadro() {
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = "rgba(244,241,251,.75)";
+    for (const p of copos) {
+      if (!quieto) { p.y += p.v; p.o += .01; p.x += Math.sin(p.o) * .3; if (p.y > h) { p.y = -4; p.x = Math.random() * w; } }
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+    }
+    if (!quieto) requestAnimationFrame(cuadro);
+  }
+  addEventListener("resize", () => { medir(); if (quieto) cuadro(); });
+  medir(); cuadro();
+})();
+
+pintarEstado();
+pintarGrid();
+addEventListener("hashchange", () => location.reload());
+</script>

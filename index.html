@@ -1,5 +1,9 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nuestro Adviento</title>
-<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Nunito:wght@400;600;800&family=Caveat:wght@500;700&display=swap">
@@ -22,6 +26,9 @@
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
+img { max-width: 100%; }
+html { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); background: var(--night); }
 html, body { min-height: 100%; }
 body {
   margin: 0;
@@ -150,6 +157,8 @@ dialog[open] .hoja { animation: sube .45s cubic-bezier(.2,.8,.2,1); }
   .tapa, dialog[open] .hoja, .disco, .puerta.sacude { transition: none; animation: none; }
 }
 </style>
+</head>
+<body>
 
 <canvas id="nieve" aria-hidden="true"></canvas>
 
@@ -391,3 +400,6 @@ pintarEstado();
 pintarGrid();
 addEventListener("hashchange", () => location.reload());
 </script>
+
+</body>
+</html>

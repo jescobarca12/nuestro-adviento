@@ -136,6 +136,7 @@ dialog[open] .hoja { animation: sube .45s cubic-bezier(.2,.8,.2,1); }
 .disco { flex: none; width: 58px; height: 58px; border-radius: 50%; background: radial-gradient(circle, var(--paper) 0 5px, #222 6px 12px, #333 13px 14px, #222 15px 22px, #333 23px 24px, #222 25px); animation: gira 3s linear infinite; }
 @keyframes gira { to { transform: rotate(360deg) } }
 .cancion .info { min-width: 0; }
+.spotify { width: 100%; height: 152px; border: 0; border-radius: 12px; display: block; }
 .cancion .titulo { font-weight: 800; }
 .cancion .artista { color: #5a516a; font-size: .95rem; }
 .boton { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; background: var(--pine); color: #fff; text-decoration: none; font-weight: 800; border: 0; border-radius: 999px; padding: .7rem 1.2rem; font: inherit; font-weight: 800; cursor: pointer; }
@@ -195,6 +196,8 @@ const DIAS = {
         texto: "Si pudiera elegir con qué empezar cada uno de los días que me queden,\nelegiría esa sonrisa." },
   2:  { tipo: "carta", titulo: "Un sol en el horizonte",
         texto: "Desde el momento en que te conocí,\nsentí que una luz me iluminaba la cara,\ny supe que quería\nque esa luz nunca me faltara.\n\nSolo deseo cuidar cada sonrisa,\napreciar cada abrazo,\ndisfrutar cada beso\ny cada momento a tu lado.\n\nQuiero estar contigo\ncomo un girasol rendido a la luz,\ncomo un planeta que al fin comprende su órbita,\ncomo un electrón que deja de vagar\nporque encontró su conexión.\n\nSé que tal vez es pronto\npara decirte todo esto,\npero contigo siento que por fin conecté,\nque por fin encontré mi lugar." },
+  3:  { tipo: "cancion", titulo: "Para escuchar hoy", spotify: "0HWyOfh3Q08UreN155KmRZ",
+        nota: "De todas las canciones que pude escoger para hoy, escogí esta porque es exactamente lo que siento: nadie más." },
   /* Se agrega un día a la vez, el mismo día, para que no haya spoilers ni en el código.
      Plantillas:
      { tipo: "carta",   titulo: "...", texto: "..." }
@@ -334,6 +337,14 @@ function construir(dia) {
     else fig.style.paddingBottom = "10px";
     frag.append(fig);
     if (d.texto) frag.append(el("p", "carta", d.texto));
+  } else if (d.tipo === "cancion" && d.spotify) {
+    if (d.nota) frag.append(el("p", "carta", d.nota));
+    const f = el("iframe", "spotify");
+    f.src = "https://open.spotify.com/embed/track/" + d.spotify;
+    f.title = "Canción del día " + dia;
+    f.loading = "lazy";
+    f.allow = "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
+    frag.append(f);
   } else if (d.tipo === "cancion") {
     const c = el("div", "cancion");
     const info = el("div", "info");

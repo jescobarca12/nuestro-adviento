@@ -6,7 +6,7 @@
 <title>Nuestro Adviento</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Nunito:wght@400;600;800&family=Caveat:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Nunito:wght@400;600;800&family=Caveat:wght@500;700&family=Cormorant+Garamond:ital,wght@1,500;1,600&display=swap">
 <style>
 /* Layout: noche de invierno con nieve; una "lámina" de 24 puertas de papel impreso, números desordenados como un calendario clásico */
 :root {
@@ -23,6 +23,7 @@
   --display: "Gloock", Georgia, "Times New Roman", serif;
   --body: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
   --hand: "Caveat", "Segoe Print", "Comic Sans MS", cursive;
+  --letter: "Cormorant Garamond", Garamond, Georgia, serif;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -125,7 +126,7 @@ dialog[open] .hoja { animation: sube .45s cubic-bezier(.2,.8,.2,1); }
 }
 .hoja .dia { font-size: .75rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--berry); }
 .hoja h2 { font-family: var(--display); font-weight: 400; font-size: 1.9rem; line-height: 1.1; margin: 0; text-wrap: balance; }
-.hoja .carta { font-family: var(--hand); font-size: 1.55rem; line-height: 1.3; margin: 0; white-space: pre-line; }
+.hoja .carta { font-family: var(--letter); font-style: italic; font-weight: 500; font-size: 1.3rem; line-height: 1.5; margin: 0; white-space: pre-line; }
 .hoja .nota { margin: 0; color: #5a516a; }
 .marco { background: #fff; padding: 10px 10px 40px; box-shadow: 0 4px 14px rgba(0,0,0,.18); transform: rotate(-1.5deg); position: relative; }
 .marco .recorte, .marco .sinfoto { width: 100%; aspect-ratio: 4/5; overflow: hidden; display: block; background: #e9e4f0; }
@@ -151,7 +152,7 @@ dialog[open] .hoja { animation: sube .45s cubic-bezier(.2,.8,.2,1); }
 .cupon .que { font-family: var(--display); font-size: 1.5rem; line-height: 1.15; }
 .cupon .cond { font-size: .85rem; color: #5a516a; }
 .acciones { display: flex; justify-content: flex-end; gap: .5rem; flex-wrap: wrap; }
-.firma { font-family: var(--hand); font-size: 1.4rem; text-align: right; margin: 0; }
+.firma { font-family: var(--letter); font-style: italic; font-weight: 600; font-size: 1.25rem; text-align: right; margin: 0; }
 
 .aviso { text-align: center; color: var(--muted); font-size: .85rem; margin: 0; }
 @media (prefers-reduced-motion: reduce) {

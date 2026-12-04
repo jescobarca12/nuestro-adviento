@@ -148,6 +148,10 @@ dialog[open] .hoja { animation: sube .45s cubic-bezier(.2,.8,.2,1); }
   background: repeating-linear-gradient(135deg, #fff 0 12px, #fcf2f4 12px 24px);
   display: flex; flex-direction: column; gap: .3rem;
 }
+.cupon { position: relative; min-height: 130px; justify-content: center; }
+.raspa { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 10px; touch-action: none; cursor: grab; transition: opacity .6s; }
+.raspa:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.raspa.listo { opacity: 0; pointer-events: none; }
 .cupon .vale { font-size: .75rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--berry); }
 .cupon .que { font-family: var(--display); font-size: 1.5rem; line-height: 1.15; }
 .cupon .cond { font-size: .85rem; color: #5a516a; }
@@ -199,6 +203,9 @@ const DIAS = {
         texto: "Desde el momento en que te conocí,\nsentí que una luz me iluminaba la cara,\ny supe que quería\nque esa luz nunca me faltara.\n\nSolo deseo cuidar cada sonrisa,\napreciar cada abrazo,\ndisfrutar cada beso\ny cada momento a tu lado.\n\nQuiero estar contigo\ncomo un girasol rendido a la luz,\ncomo un planeta que al fin comprende su órbita,\ncomo un electrón que deja de vagar\nporque encontró su conexión.\n\nSé que tal vez es pronto\npara decirte todo esto,\npero contigo siento que por fin conecté,\nque por fin encontré mi lugar." },
   3:  { tipo: "cancion", titulo: "Para escuchar hoy", spotify: "0HWyOfh3Q08UreN155KmRZ",
         nota: "De todas las canciones que pude escoger para hoy, escogí esta porque es exactamente lo que siento: nadie más." },
+  4:  { tipo: "cupon", titulo: "Raspa y gana", raspa: true,
+        vale: "Una cita donde tú eliges todo",
+        cond: "Lugar, comida y plan. Yo solo pago y obedezco." },
   /* Se agrega un día a la vez, el mismo día, para que no haya spoilers ni en el código.
      Plantillas:
      { tipo: "carta",   titulo: "...", texto: "..." }
@@ -361,6 +368,14 @@ function construir(dia) {
     const c = el("div", "cupon");
     c.append(el("div", "vale", "Vale por"), el("div", "que", d.vale));
     if (d.cond) c.append(el("div", "cond", d.cond));
+    if (d.raspa && !raspados.has(dia)) {
+      const cv = el("canvas", "raspa");
+      cv.dataset.dia = dia;
+      cv.tabIndex = 0;
+      cv.setAttribute("role", "button");
+      cv.setAttribute("aria-label", "Tarjeta para raspar. Pulsa Enter para descubrir el premio.");
+      c.append(cv);
+    }
     frag.append(c);
     frag.append(el("p", "nota", "Hazle captura de pantalla y muéstramela cuando lo quieras usar."));
   }
@@ -381,6 +396,59 @@ function mostrar(contenido) {
   acciones.append(cerrar);
   hoja.append(acciones);
   if (!ventana.open) ventana.showModal();
+  hoja.querySelectorAll("canvas.raspa").forEach(cv => iniciarRaspa(cv, +cv.dataset.dia));
+}
+
+/* Raspa y gana */
+const CLAVE_RASPA = "adviento-raspado-" + CONFIG.anio;
+const raspados = (() => { try { return new Set(JSON.parse(localStorage.getItem(CLAVE_RASPA) || "[]")); } catch { return new Set(); } })();
+function marcarRaspado(dia) {
+  raspados.add(dia);
+  try { localStorage.setItem(CLAVE_RASPA, JSON.stringify([...raspados])); } catch {}
+}
+function iniciarRaspa(canvas, dia) {
+  const w = canvas.offsetWidth, h = canvas.offsetHeight;
+  const dpr = devicePixelRatio || 1;
+  canvas.width = w * dpr; canvas.height = h * dpr;
+  const ctx = canvas.getContext("2d");
+  ctx.scale(dpr, dpr);
+  const g = ctx.createLinearGradient(0, 0, w, h);
+  g.addColorStop(0, "#c9c3d6"); g.addColorStop(.5, "#efebf5"); g.addColorStop(1, "#b4abc6");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = "rgba(255,255,255,.6)";
+  for (let i = 0; i < 90; i++) ctx.fillRect(Math.random() * w, Math.random() * h, 1.6, 1.6);
+  ctx.fillStyle = "#4a4060"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.font = "800 13px Nunito, system-ui, sans-serif";
+  ctx.fillText("✦  RASPA Y GANA  ✦", w / 2, h / 2 - 12);
+  ctx.font = "600 12px Nunito, system-ui, sans-serif";
+  ctx.fillText("Raspa con el dedo para descubrir tu premio", w / 2, h / 2 + 12);
+
+  ctx.globalCompositeOperation = "destination-out";
+  ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.lineWidth = 40;
+  let ultimo = null, trazos = 0, terminado = false;
+  const punto = e => { const b = canvas.getBoundingClientRect(); return [(e.clientX - b.left) * w / b.width, (e.clientY - b.top) * h / b.height]; };
+  function raspar(a, b) {
+    ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+    if (++trazos % 12 === 0) revisar();
+  }
+  function revelar() {
+    if (terminado) return;
+    terminado = true;
+    canvas.classList.add("listo");
+    marcarRaspado(dia);
+  }
+  function revisar() {
+    const d = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+    let claros = 0, total = 0;
+    for (let i = 3; i < d.length; i += 4 * 37) { total++; if (d[i] === 0) claros++; }
+    if (claros / total > .5) revelar();
+  }
+  canvas.addEventListener("pointerdown", e => { canvas.setPointerCapture(e.pointerId); ultimo = punto(e); raspar(ultimo, [ultimo[0] + .1, ultimo[1]]); });
+  canvas.addEventListener("pointermove", e => { if (!ultimo) return; const p = punto(e); raspar(ultimo, p); ultimo = p; });
+  const soltar = () => { if (ultimo) revisar(); ultimo = null; };
+  canvas.addEventListener("pointerup", soltar);
+  canvas.addEventListener("pointercancel", soltar);
+  canvas.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); revelar(); } });
 }
 ventana.addEventListener("click", e => { if (e.target === ventana) ventana.close(); });
 

@@ -148,6 +148,14 @@ dialog[open] .hoja { animation: sube .45s cubic-bezier(.2,.8,.2,1); }
   background: repeating-linear-gradient(135deg, #fff 0 12px, #fcf2f4 12px 24px);
   display: flex; flex-direction: column; gap: .3rem;
 }
+.lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .7rem; font-family: var(--letter); font-style: italic; font-weight: 500; font-size: 1.28rem; line-height: 1.4; }
+.lista li { display: flex; gap: .55rem; }
+.lista li::before { content: "♥"; color: var(--berry); font-style: normal; font-size: .85em; line-height: 1.7; flex: none; }
+.final { font-family: var(--display); font-size: 1.55rem; line-height: 1.25; margin: 0; color: var(--berry); text-wrap: balance; }
+.siguiente { align-self: flex-start; }
+.aparece { animation: aparece .55s ease both; }
+@keyframes aparece { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .aparece { animation: none; } }
 .cupon { position: relative; min-height: 130px; justify-content: center; user-select: none; -webkit-user-select: none; }
 .raspa { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 10px; touch-action: none; cursor: grab; transition: opacity .6s; }
 .raspa:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
@@ -211,6 +219,15 @@ const DIAS = {
         cond: "Válido solo el 5 de diciembre. Pídemelo cuando nos veamos." },
   6:  { tipo: "cancion", titulo: "Para escuchar hoy", spotify: "6FVq1MqAOeNLUYOiIOj4Rw",
         nota: "Para escucharla con audífonos, ojos cerrados y pensando en mí." },
+  7:  { tipo: "lista", titulo: "Cosas que me gustan de ti",
+        items: [
+          "Me gusta cómo te sonrojas cuando te digo algo bonito.",
+          "Me gusta tu sonrisa, que siempre me ilumina.",
+          "Me gusta que podamos querernos sin medida.",
+          "Me gusta que me veo en el futuro contigo.",
+          "Me gustan tus besos, que se sienten como estar en casa.",
+        ],
+        final: "Me gustas tú, Alejandra, y quiero que siempre seas mi hogar." },
   /* Se agrega un día a la vez, el mismo día, para que no haya spoilers ni en el código.
      Plantillas:
      { tipo: "carta",   titulo: "...", texto: "..." }
@@ -350,6 +367,25 @@ function construir(dia) {
     else fig.style.paddingBottom = "10px";
     frag.append(fig);
     if (d.texto) frag.append(el("p", "carta", d.texto));
+  } else if (d.tipo === "lista") {
+    const ul = el("ul", "lista");
+    d.items.forEach((t, i) => { const li = el("li", null, t); li.hidden = i > 0; ul.append(li); });
+    frag.append(ul);
+    const final = el("p", "final", d.final);
+    final.hidden = true;
+    frag.append(final);
+    const btn = el("button", "boton siguiente", "Otra cosa más ♥");
+    btn.type = "button";
+    btn.addEventListener("click", () => {
+      const sig = ul.querySelector("li[hidden]");
+      if (sig) {
+        sig.hidden = false; sig.classList.add("aparece");
+        if (!ul.querySelector("li[hidden]")) btn.textContent = "Y lo más importante…";
+      } else {
+        final.hidden = false; final.classList.add("aparece"); btn.hidden = true;
+      }
+    });
+    frag.append(btn);
   } else if (d.tipo === "cancion" && d.spotify) {
     if (d.nota) frag.append(el("p", "carta", d.nota));
     const f = el("iframe", "spotify");

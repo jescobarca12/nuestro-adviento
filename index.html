@@ -163,6 +163,24 @@ dialog[open] .hoja { animation: sube .45s cubic-bezier(.2,.8,.2,1); }
 .cupon .vale { font-size: .75rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--berry); }
 .cupon .que { font-family: var(--display); font-size: 1.5rem; line-height: 1.15; }
 .cupon .cond { font-size: .85rem; color: #5a516a; }
+/* Orden de acercamiento */
+.orden { position: relative; border: 3px double var(--paper-ink); padding: 1.1rem 1rem; display: flex; flex-direction: column; gap: .8rem; background: #fffdf8; }
+.orden p { margin: 0; line-height: 1.45; }
+.orden .juzgado { text-align: center; font-weight: 800; font-size: .78rem; letter-spacing: .1em; text-transform: uppercase; text-wrap: balance; }
+.orden .numero { text-align: center; color: #5a516a; font-size: .85rem; margin-top: -.6rem; }
+.orden .art b { color: var(--berry); }
+.orden .vigencia { text-align: center; font-family: var(--display); font-size: 1.2rem; }
+.orden .pie { position: relative; }
+.orden .rotulo { display: block; font-size: .85rem; color: #5a516a; margin-bottom: .35rem; }
+.trazo { display: block; width: 100%; height: 130px; background: #fff; border: 2px dashed #b9aecb; border-radius: 8px; }
+canvas.trazo { touch-action: none; cursor: crosshair; }
+canvas.trazo:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+img.trazo { object-fit: contain; border: 0; border-bottom: 2px solid var(--paper-ink); border-radius: 0; background: none; }
+.orden .botones { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .7rem; }
+.sello { position: absolute; right: 4px; top: 14px; border: 4px solid var(--berry); border-radius: 8px; color: var(--berry); padding: .25rem .7rem; font-weight: 800; font-size: 1.35rem; letter-spacing: .08em; transform: rotate(-12deg); opacity: .88; pointer-events: none; }
+.sello.cae { animation: cae .5s cubic-bezier(.3,1.4,.5,1) both; }
+@keyframes cae { from { transform: rotate(-30deg) scale(3); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .sello.cae { animation: none; } }
 .acciones { display: flex; justify-content: flex-end; gap: .5rem; flex-wrap: wrap; }
 .firma { font-family: var(--letter); font-style: italic; font-weight: 600; font-size: 1.25rem; text-align: right; margin: 0; }
 
@@ -196,7 +214,7 @@ dialog[open] .hoja { animation: sube .45s cubic-bezier(.2,.8,.2,1); }
 /* ============================================================
    ✏️  PERSONALIZA AQUÍ  ✏️
    Cambia los textos de abajo por los tuyos. Todo lo demás funciona solo.
-   tipo: "carta" | "foto" | "cancion" | "cupon"
+   tipo: "carta" | "foto" | "cancion" | "cupon" | "lista" | "orden"
    ============================================================ */
 const CONFIG = {
   anio: 2026,
@@ -232,6 +250,18 @@ const DIAS = {
         texto: "Fui muy feliz prendiendo velitas contigo. Me encantó que la primera vez fuera a tu lado. Fue algo sencillo, pero no necesitaba más: lo más especial era estar juntos.\n\nAyer andaba bajito de energía, y estar contigo me la recargó toda. Cada momento que paso a tu lado me convence más de que eres la mujer que quiero conmigo siempre." },
   9:  { tipo: "cancion", titulo: "Para escuchar hoy", spotify: "7b9hpzFQJaKUAAKsOeDafS",
         nota: "Ya no tengo que buscarte lejos. Te encontré." },
+  10: { tipo: "orden", titulo: "Orden de acercamiento",
+        juzgado: "Juzgado Único de los Enamorados Intensos", numero: "Orden N.º 10-12",
+        intro: "Vistas las pruebas (demasiadas videollamadas hasta las 3 a. m.), este juzgado ordena:",
+        articulos: [
+          "Queda prohibido estar lejos. La distancia máxima permitida es un abrazo.",
+          "El acusado deberá agacharse para que ella no tenga que empinarse. Se aclara que mide 1,87 y no 1,90. Ya pidió perdón.",
+          "La custodia de Odin será compartida. Se prohíbe ponerle nombre de pan.",
+          "La discusión «tú a mí más» se declara empate. El acusado apelará.",
+          "No se aceptan devoluciones. La mamá del acusado ya lo advirtió.",
+        ],
+        vigencia: "Vigencia: toda la vida.",
+        final: "Ya es oficial: es ilegal despegarnos." },
   /* Se agrega un día a la vez, el mismo día, para que no haya spoilers ni en el código.
      Plantillas:
      { tipo: "carta",   titulo: "...", texto: "..." }
@@ -409,6 +439,8 @@ function construir(dia) {
     a.href = d.link || "https://open.spotify.com/search/" + encodeURIComponent(d.cancion + " " + d.artista);
     a.target = "_blank"; a.rel = "noopener";
     frag.append(a);
+  } else if (d.tipo === "orden") {
+    frag.append(construirOrden(d, dia));
   } else if (d.tipo === "cupon") {
     const c = el("div", "cupon");
     c.append(el("div", "vale", "Vale por"), el("div", "que", d.vale));
@@ -427,6 +459,87 @@ function construir(dia) {
 
   frag.append(el("p", "firma", CONFIG.firma));
   return frag;
+}
+
+/* Orden de acercamiento: documento que se firma con el dedo */
+const CLAVE_FIRMA = "adviento-firma-" + CONFIG.anio + "-";
+function construirOrden(d, dia) {
+  const caja = el("div", "orden");
+  caja.append(el("p", "juzgado", d.juzgado), el("p", "numero", d.numero), el("p", null, d.intro));
+  d.articulos.forEach((t, i) => {
+    const p = el("p", "art");
+    p.append(el("b", null, "Art. " + (i + 1) + ". "), t);
+    caja.append(p);
+  });
+  caja.append(el("p", "vigencia", d.vigencia));
+  const pie = el("div", "pie");
+  caja.append(pie);
+
+  function firmada(src, nueva) {
+    pie.textContent = "";
+    const img = el("img", "trazo"); img.src = src; img.alt = "Tu firma";
+    const sello = el("div", "sello" + (nueva ? " cae" : ""), "APROBADO ♥");
+    const final = el("p", "final" + (nueva ? " aparece" : ""), d.final);
+    final.style.marginTop = "1rem";
+    final.setAttribute("role", "status");
+    pie.append(img, sello, final);
+    if (nueva) final.scrollIntoView({ block: "end", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }
+
+  let guardada = null;
+  try { guardada = localStorage.getItem(CLAVE_FIRMA + dia); } catch {}
+  if (guardada) { firmada(guardada, false); return caja; }
+
+  const cv = el("canvas", "trazo");
+  cv.tabIndex = 0;
+  cv.setAttribute("role", "img");
+  cv.setAttribute("aria-label", "Espacio para firmar con el dedo. Con teclado, pulsa Enter para firmar con un corazón.");
+  const botones = el("div", "botones");
+  const firmar = el("button", "boton", "Firmar y aceptar"); firmar.type = "button"; firmar.disabled = true; firmar.style.opacity = ".5";
+  const borrar = el("button", "boton sec", "Borrar"); borrar.type = "button";
+  botones.append(firmar, borrar);
+  pie.append(el("span", "rotulo", "Firma aquí con el dedo:"), cv, botones);
+
+  let ctx = null, ultimo = null, largo = 0;
+  function preparar() {
+    if (ctx) return;
+    const dpr = devicePixelRatio || 1;
+    cv.width = cv.clientWidth * dpr; cv.height = cv.clientHeight * dpr;
+    ctx = cv.getContext("2d");
+    ctx.scale(dpr, dpr);
+    ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = ctx.fillStyle = "#1b2a4e";
+  }
+  function habilitar(si) { firmar.disabled = !si; firmar.style.opacity = si ? "" : ".5"; }
+  const punto = e => { const b = cv.getBoundingClientRect(); return [e.clientX - b.left - cv.clientLeft, e.clientY - b.top - cv.clientTop]; };
+  cv.addEventListener("pointerdown", e => { preparar(); cv.setPointerCapture(e.pointerId); ultimo = punto(e); });
+  cv.addEventListener("pointermove", e => {
+    if (!ultimo) return;
+    const p = punto(e);
+    ctx.beginPath(); ctx.moveTo(ultimo[0], ultimo[1]); ctx.lineTo(p[0], p[1]); ctx.stroke();
+    largo += Math.hypot(p[0] - ultimo[0], p[1] - ultimo[1]);
+    ultimo = p;
+    if (largo > 40) habilitar(true);
+  });
+  const soltar = () => { ultimo = null; };
+  cv.addEventListener("pointerup", soltar);
+  cv.addEventListener("pointercancel", soltar);
+  cv.addEventListener("keydown", e => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault(); preparar();
+    ctx.font = "70px serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText("♥", cv.clientWidth / 2, cv.clientHeight / 2);
+    habilitar(true);
+  });
+  borrar.addEventListener("click", () => {
+    if (ctx) ctx.clearRect(0, 0, cv.clientWidth, cv.clientHeight);
+    largo = 0; habilitar(false);
+  });
+  firmar.addEventListener("click", () => {
+    const src = cv.toDataURL("image/png");
+    if (!VISTA_PREVIA) { try { localStorage.setItem(CLAVE_FIRMA + dia, src); } catch {} }
+    firmada(src, true);
+  });
+  return caja;
 }
 
 const ventana = document.getElementById("ventana");

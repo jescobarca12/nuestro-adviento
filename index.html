@@ -181,6 +181,36 @@ img.trazo { object-fit: contain; border: 0; border-bottom: 2px solid var(--paper
 .sello.cae { animation: cae .5s cubic-bezier(.3,1.4,.5,1) both; }
 @keyframes cae { from { transform: rotate(-30deg) scale(3); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .sello.cae { animation: none; } }
+/* Cielo de deseos */
+.cielo { position: relative; flex: none; aspect-ratio: 5 / 6; border-radius: 12px; overflow: hidden; touch-action: manipulation;
+  background:
+    radial-gradient(circle at 20% 30%, #ffffffb0 0 1px, transparent 2px),
+    radial-gradient(circle at 70% 60%, #ffffff80 0 1px, transparent 2px),
+    radial-gradient(circle at 45% 85%, #ffffff90 0 1px, transparent 2px),
+    linear-gradient(#0b1230, #1e2c5c 70%, #3a3a75);
+  background-size: 70px 70px, 110px 90px, 90px 120px, 100% 100%; }
+.cielo button { position: absolute; padding: 0; border: 0; background: none; cursor: pointer; transform: translate(-50%, -50%); -webkit-tap-highlight-color: transparent; }
+.cielo button:focus-visible { outline: 2px solid var(--gold); border-radius: 50%; }
+.cielo svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.luna { left: 50%; top: 27%; width: 40%; aspect-ratio: 1; border-radius: 50%; transition: filter .8s; filter: drop-shadow(0 0 calc(var(--luz) * 22px) rgba(255, 236, 180, .9)); }
+.luna.llena { animation: late 1.8s ease-in-out infinite; }
+@keyframes late { 50% { transform: translate(-50%, -50%) scale(1.07); } }
+.estrella { width: 52px; height: 52px; }
+.estrella svg { padding: 13px; fill: #dfe6ff; animation: titila 2.4s ease-in-out infinite; animation-delay: var(--d); transition: fill .4s; }
+.estrella.tocada svg { fill: #ffd76a; animation: none; filter: drop-shadow(0 0 6px #ffd76a); }
+@keyframes titila { 50% { opacity: .45; } }
+.cielo .fugaz { width: 72px; height: 60px; z-index: 2; animation: cruza 9s linear 3s infinite both; }
+.fugaz::before { content: ""; position: absolute; left: 10px; top: 28px; width: 62px; height: 3px; border-radius: 3px; background: linear-gradient(90deg, #fff, #fff0); transform: rotate(-25deg); transform-origin: left center; }
+.fugaz::after { content: ""; position: absolute; left: 6px; top: 25px; width: 9px; height: 9px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px 3px #fff9d8; }
+@keyframes cruza { 0% { left: 115%; top: 34%; visibility: visible; } 32% { left: -18%; top: 78%; visibility: visible; } 32.1%, 100% { left: -18%; top: 78%; visibility: hidden; } }
+.deseo { flex: none; min-height: 5.6rem; }
+.deseo p { margin: 0; }
+.deseo .final { margin-top: .8rem; }
+.cuenta { color: var(--berry) !important; font-weight: 800; }
+@media (prefers-reduced-motion: reduce) {
+  .luna.llena, .estrella svg { animation: none; }
+  .cielo .fugaz { animation: none; left: 78%; top: 78%; }
+}
 .acciones { display: flex; justify-content: flex-end; gap: .5rem; flex-wrap: wrap; }
 .firma { font-family: var(--letter); font-style: italic; font-weight: 600; font-size: 1.25rem; text-align: right; margin: 0; }
 
@@ -214,7 +244,7 @@ img.trazo { object-fit: contain; border: 0; border-bottom: 2px solid var(--paper
 /* ============================================================
    ✏️  PERSONALIZA AQUÍ  ✏️
    Cambia los textos de abajo por los tuyos. Todo lo demás funciona solo.
-   tipo: "carta" | "foto" | "cancion" | "cupon" | "lista" | "orden"
+   tipo: "carta" | "foto" | "cancion" | "cupon" | "lista" | "orden" | "cielo"
    ============================================================ */
 const CONFIG = {
   anio: 2026,
@@ -262,6 +292,18 @@ const DIAS = {
         ],
         vigencia: "Vigencia: toda la vida.",
         final: "Ya es oficial: es ilegal despegarnos." },
+  11: { tipo: "cielo", titulo: "Un cielo para ti",
+        intro: "Cada estrella guarda un deseo mío. Tócalas y mira lo que le pasa a la luna.",
+        deseos: [
+          "Deseo que el próximo 24 y 31 los pasemos juntos.",
+          "Deseo que algún día vivamos juntos, con Odin y tus tres gatos.",
+          "Deseo que logres todo lo que sueñas, y estar ahí para verte crecer.",
+          "Deseo que aprendamos a bailar, aunque sea mal.",
+          "Deseo que nunca nos falten las llamadas hasta las 3 a. m.",
+        ],
+        fugaz: "11:11. Te deseo a ti, siempre.",
+        luna: "Dijiste que amas la luna.\nYo me siento un poquito como ella:\nde por sí está bien,\npero cuando tiene un sol\nque la ilumina\nes mucho más linda.",
+        final: "El sol eres tú." },
   /* Se agrega un día a la vez, el mismo día, para que no haya spoilers ni en el código.
      Plantillas:
      { tipo: "carta",   titulo: "...", texto: "..." }
@@ -441,6 +483,8 @@ function construir(dia) {
     frag.append(a);
   } else if (d.tipo === "orden") {
     frag.append(construirOrden(d, dia));
+  } else if (d.tipo === "cielo") {
+    frag.append(construirCielo(d));
   } else if (d.tipo === "cupon") {
     const c = el("div", "cupon");
     c.append(el("div", "vale", "Vale por"), el("div", "que", d.vale));
@@ -458,6 +502,90 @@ function construir(dia) {
   }
 
   frag.append(el("p", "firma", CONFIG.firma));
+  return frag;
+}
+
+/* Cielo de deseos: cada estrella ilumina un poco más la luna */
+function construirCielo(d) {
+  const frag = document.createDocumentFragment();
+  const cielo = el("div", "cielo");
+  const panel = el("div", "deseo");
+  panel.setAttribute("aria-live", "polite");
+  const cuenta = el("p", "nota cuenta");
+  frag.append(el("p", "nota", d.intro), cielo, cuenta, panel);
+  const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const luna = el("button", "luna");
+  luna.type = "button";
+  luna.setAttribute("aria-label", "La luna");
+  luna.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#2a3763"/><path fill="#fff1c9"/><g fill="#8a7a4a" opacity=".18"><circle cx="36" cy="34" r="9"/><circle cx="64" cy="58" r="12"/><circle cx="38" cy="70" r="6"/><circle cx="68" cy="28" r="5"/></g></svg>';
+  const brillo = luna.querySelector("path");
+  let fase = 0, cuadro = 0;
+  function pintarLuna(k) {
+    fase = k;
+    const rx = Math.abs(48 * (1 - 2 * k));
+    brillo.setAttribute("d", "M50 2 A48 48 0 0 1 50 98 A" + rx + " 48 0 0 " + (k < .5 ? 0 : 1) + " 50 2Z");
+    luna.style.setProperty("--luz", k);
+  }
+  function iluminar(meta) {
+    cancelAnimationFrame(cuadro);
+    if (quieto) { pintarLuna(meta); return; }
+    const desde = fase, t0 = performance.now();
+    (function paso(t) {
+      const a = Math.min(1, Math.max(0, (t - t0) / 900));
+      pintarLuna(desde + (meta - desde) * (1 - (1 - a) ** 3));
+      if (a < 1) cuadro = requestAnimationFrame(paso);
+    })(t0);
+  }
+  pintarLuna(.06);
+  cielo.append(luna);
+
+  function decir(...nodos) {
+    panel.textContent = "";
+    nodos.forEach(n => { n.classList.add("aparece"); panel.append(n); });
+    panel.scrollIntoView({ block: "nearest", behavior: quieto ? "auto" : "smooth" });
+  }
+
+  const total = d.deseos.length;
+  let tocadas = 0;
+  function contar() {
+    cuenta.textContent = tocadas < total ? "Estrellas: " + tocadas + " de " + total : "La luna ya brilla completa. Tócala.";
+  }
+  contar();
+
+  const SITIOS = [[14, 17], [86, 20], [18, 56], [82, 57], [48, 80]];
+  d.deseos.forEach((texto, i) => {
+    const b = el("button", "estrella");
+    b.type = "button";
+    b.style.left = SITIOS[i][0] + "%"; b.style.top = SITIOS[i][1] + "%";
+    b.style.setProperty("--d", -i * .7 + "s");
+    b.setAttribute("aria-label", "Estrella " + (i + 1));
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0 L14.8 9.2 L24 12 L14.8 14.8 L12 24 L9.2 14.8 L0 12 L9.2 9.2Z"/></svg>';
+    b.addEventListener("click", () => {
+      if (!b.classList.contains("tocada")) {
+        b.classList.add("tocada");
+        tocadas++;
+        contar();
+        iluminar(.06 + .94 * tocadas / total);
+        if (tocadas === total) luna.classList.add("llena");
+      }
+      decir(el("p", "carta", texto));
+    });
+    cielo.append(b);
+  });
+
+  luna.addEventListener("click", () => {
+    if (tocadas < total) { decir(el("p", "carta", "Todavía me falta luz…")); return; }
+    cuenta.hidden = true;
+    luna.classList.remove("llena");
+    decir(el("p", "carta", d.luna), el("p", "final", d.final));
+  });
+
+  const fugaz = el("button", "fugaz");
+  fugaz.type = "button";
+  fugaz.setAttribute("aria-label", "Estrella fugaz");
+  fugaz.addEventListener("click", () => decir(el("p", "final", d.fugaz)));
+  cielo.append(fugaz);
   return frag;
 }
 
